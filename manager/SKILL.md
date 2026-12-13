@@ -2,6 +2,7 @@
 name: manager
 description: Run as the manager of a queue of work, delegating every item to Herdr agents (plan, build, two reviews, fixes, merge, release build) while you schedule, verify, merge and report. Use only when the user explicitly invokes /manager or says "you're the manager".
 disable-model-invocation: true
+requires: herdr, gpt-review
 ---
 
 # Manager
@@ -12,7 +13,20 @@ You schedule, brief, watch, verify, merge, release and report.
 The user holds you responsible for the queue moving.
 
 Load the `herdr` skill first and follow its ground rules.
-`$HC_TERMINAL_ID` must be set; if not, stop and say so.
+`$HC_TERMINAL_ID` (`$env:HC_TERMINAL_ID` in PowerShell) must be set; if not, stop and say so.
+
+## Scripts by host OS
+
+Pick the script by the host OS, not by which shell tool you have at hand.
+
+| Host OS | Script | Run it from |
+|---|---|---|
+| macOS, Linux | `scripts/review.sh` | Bash |
+| Windows | `scripts/review.ps1` | PowerShell 7 (`pwsh`) |
+
+Both take the same arguments and read `MANAGER_DIR` and `GPT_EFFORT` from the environment.
+On Windows, do not run `review.sh` under Git Bash or WSL.
+Command examples in this skill and its templates use `sh` syntax; on Windows, write them in PowerShell (`$env:NAME`, `$HOME` rather than `~` in paths passed to programs).
 
 ## Set up
 
@@ -65,9 +79,14 @@ Every code item therefore has a contract the agent works inside, and the manager
      The level goes in the brief: `medium` by default, `high` on large or risky items (stored formats and migrations, feature flags and build detection, launch, focus and navigation, concurrency, anything over about 200 changed lines of code, or anything the user calls risky).
      No `--fix`: the agent logs every finding first, then reproduces each one and fixes the real ones.
    - **GPT, on every code item:** start it as soon as the agent sends `COMMITTED`, in parallel with its remaining tests, never after them.
-     `MANAGER_DIR=$S ~/.claude/skills/manager/scripts/review.sh <id> "<title>" <base> <head> "<intended behavior>" [worktree]`.
+     Run the one for the host OS (see "Scripts by host OS"):
+     - macOS, Linux: `MANAGER_DIR=$S ~/.claude/skills/manager/scripts/review.sh <id> "<title>" <base> <head> "<intended behavior>" [worktree]`
+     - Windows: `$env:MANAGER_DIR = "<S>"; & "$HOME/.claude/skills/manager/scripts/review.ps1" <id> "<title>" <base> <head> "<intended behavior>" [worktree]`
+
+     For high effort, set `GPT_EFFORT=high` before the `sh` command, or `$env:GPT_EFFORT = "high"` in the same PowerShell call (and `"medium"` again for the next normal review).
      It runs as the `gpt-review` skill describes (GPT-6-Luna, read-only Codex), medium effort, `GPT_EFFORT=high` for large or risky diffs.
      Collect its answer with `python3 ~/.claude/skills/gpt-review/scripts/codex-session.py gpt-<id>`, never from `hc read`.
+     On Windows, run it as `python "$HOME/.claude/skills/gpt-review/scripts/codex-session.py" gpt-<id>`.
      GPT medium sometimes returns "no findings" on big diffs; on those, run it again at `GPT_EFFORT=high`.
    - **Never review the same code twice.** Each review records the head it covered; a later review covers only what changed since (`<reviewed-sha>..HEAD`).
      Fixes from either layer get one review of the fixes alone, at `low`, never a new review of the whole branch.
@@ -123,7 +142,7 @@ These came from real runs; keep them in every brief (most are already in `templa
 - Agents hold work uncommitted until the end, or squash planned steps into one commit, unless told to commit each logical chunk.
 - Agents only build Debug unless told to build Release before DONE.
 - Agents "recreate" files they did not find; they must search the repo (`git ls-files | grep`) first.
-- Codex can auto-update on launch and exit; `review.sh` relaunches it once.
+- Codex can stop at an update prompt on launch; the review script turns that check off, and relaunches Codex once if it still fails to start.
 - Without a spec and a boundary, a sync item ran a whole day: about 35 review findings, 7 of them original bugs, the rest caused by the item's own fixes, and the core file more than doubled (see "Spec and boundaries").
 - Friction that comes back (a tool that writes the wrong text, a script that drops data, a blocked check) gets its root cause fixed the second time, not worked around by hand again.
 - More, platform-specific: `references/ios.md` for iOS projects.

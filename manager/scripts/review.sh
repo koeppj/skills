@@ -46,14 +46,20 @@ case " $supported " in
 esac
 
 start_codex() {
+	hc kill "gpt-$id" >/dev/null 2>&1 || true
 	hc rm "gpt-$id" >/dev/null 2>&1 || true
 	hc run --bg --json --name "gpt-$id" --cwd "$repo" \
-		codex --no-alt-screen -m gpt-6-luna -c model_reasoning_effort="$effort" -s read-only -a never >/dev/null
+		codex --no-alt-screen -m gpt-6-luna -c model_reasoning_effort="$effort" -c check_for_update_on_startup=false -s read-only -a never >/dev/null
 	hc wait "gpt-$id" --timeout 60 >/dev/null || true
 	hc get "gpt-$id" --json | python3 -I -c 'import json,sys; d=json.load(sys.stdin); s=d.get("status"); s=s.get("state") if isinstance(s,dict) else s; sys.exit(0 if d.get("state")=="live" and s=="idle" else 1)'
 }
 
-# Codex may update itself on launch and exit ("Please restart Codex"): relaunch once.
+# The update prompt is turned off above; if Codex still fails to start, relaunch once.
 start_codex || start_codex || { echo "Codex did not start in gpt-$id; hc read gpt-$id" >&2; exit 1; }
 hc send "gpt-$id" "$(cat "$gpt_brief")" >/dev/null
+# Codex can swallow the Enter that follows a long paste, leaving the brief unsent: press it again.
+sleep 3
+if hc get "gpt-$id" --json | python3 -I -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get("turn")==0 else 1)'; then
+	hc keys "gpt-$id" enter >/dev/null
+fi
 echo "gpt: gpt-$id ($effort)"

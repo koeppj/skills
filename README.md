@@ -6,11 +6,23 @@ Each skill lives in its own directory with a `SKILL.md`.
 Install them into Claude Code with:
 
 ```sh
-./install.sh
+./install.sh    # macOS, Linux
+./install.ps1   # Windows
 ```
 
-It removes every symlink in `~/.claude/skills` that points into this repo, then symlinks each skill directory there.
-Re-run it after adding, renaming or deleting a skill.
+With no arguments it shows a menu to choose which skills to install; on a first run all are checked.
+Each chosen skill is symlinked into `~/.claude/skills`, and only symlinks that point into this repo are ever removed.
+
+| `install.sh` | `install.ps1` | Effect |
+|---|---|---|
+| `<skill>...` | `<skill>...` | Add these skills |
+| `--remove <skill>...` | `-Remove <skill>...` | Unlink these skills |
+| `--all` | `-All` | Install every skill |
+| `--list` | `-List` | Show what is installed, changing nothing |
+
+A `requires:` line in a skill's frontmatter names the skills it needs; they are installed with it.
+Re-run after renaming or deleting a skill to clear its old link.
+A newly added skill starts unchecked, unless nothing is installed yet.
 Set `CLAUDE_SKILLS_DIR` to install somewhere else.
 
 | Skill | Purpose |

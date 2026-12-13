@@ -3,6 +3,7 @@ name: gpt-review
 description: Launch an independent GPT-6-Luna code review and return it verbatim. Use only when the user explicitly invokes /gpt-review.
 disable-model-invocation: true
 triggers: [user, model]
+requires: herdr
 ---
 
 # GPT Review
@@ -19,6 +20,9 @@ Load the `herdr` skill and follow its ground rules.
 `$HC_TERMINAL_ID` must be set; if it is not, stop and report that hc is unavailable.
 Reuse the current environment, including uncommitted work: launch in the current working tree, never a fresh clone or worktree.
 
+The commands below use `sh` syntax.
+On Windows, write them in PowerShell: `python` rather than `python3`, `$env:HC_TERMINAL_ID`, `$HOME` rather than `~`, and `(Get-Content -Raw $brief)` rather than `"$(cat "$BRIEF")"`.
+
 Before spawning, confirm the live catalog lists `gpt-6-luna` with the chosen effort:
 
 ```bash
@@ -29,7 +33,7 @@ Spawn an interactive, read-only Codex and wait until it is ready:
 
 ```bash
 hc run --bg --json --name gpt-review --cwd "$PWD" \
-  codex --no-alt-screen -m gpt-6-luna -c model_reasoning_effort=medium -s read-only -a never
+  codex --no-alt-screen -m gpt-6-luna -c model_reasoning_effort=medium -c check_for_update_on_startup=false -s read-only -a never
 hc wait gpt-review --timeout 60      # expect status idle, turn 0
 ```
 
@@ -43,6 +47,8 @@ Write the brief (see below) to a file in the scratchpad and send it as one messa
 ```bash
 hc send --wait --timeout 110 gpt-review "$(cat "$BRIEF")"
 ```
+
+If the turn has not started (`turn` is still 0 and the brief sits unsent in the composer), press Enter with `hc keys gpt-review enter`.
 
 Then confirm what actually runs, from Codex's own session log:
 
