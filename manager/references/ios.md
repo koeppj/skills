@@ -1,7 +1,7 @@
 # iOS projects: what to add to the ground rules
 
 Each of these cost a real run hours.
-Copy the ones that apply into the project section of common.md.
+Copy the ones that apply into the repo's MANAGER.md.
 
 ## Simulators
 

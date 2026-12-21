@@ -27,12 +27,13 @@ Set `CLAUDE_SKILLS_DIR` to install somewhere else.
 
 | Skill | Purpose |
 |---|---|
+| `app-store-launch` | Take an iOS or macOS app to its first App Store submission: release pipeline, listing and ASO, website, store media, crash reports, first launch, submit |
 | `ask-neon` | Ask Gemini 4 Neon through OpenRouter, capped at USD 0.05 a call |
 | `create-image` | Generate or edit an image through OpenRouter, FLUX 3 Klein at about 2 MP by default |
 | `focus` | Do only the one task asked, with the smallest change; manual only (`/focus`) |
 | `gpt-review` | Independent GPT code review, returned verbatim |
 | `herdr` | Work inside Herdr through `hc` and `herdr-app` |
-| `manager` | Run a queue of work through Herdr agents: plan, build, self-review and GPT review, fixes, merge; manual only (`/manager`) |
+| `manager` | Run a queue of work through Herdr agents: plan, build, self-review and GPT review, fixes, merge; reads the repo's `MANAGER.md`; manual only (`/manager`) |
 | `search-console` | Google Search Console: search traffic, URL inspection and sitemaps, for SEO and indexing debugging |
 | `rename-space` | Name Herdr spaces "[project] topic" from their agents' recent messages, through Claude Haiku; current space by default |
 | `promote-skill` | Move a project-local skill here, stripped of personal and project-specific details |
