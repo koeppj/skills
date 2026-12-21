@@ -69,9 +69,9 @@ function Get-Entry([string]$entryName) {
     }
 }
 
-# Where a symlink points, or $null for anything else.
+# Where a symlink or junction points, or $null for anything else.
 function Get-LinkDestination($entry) {
-    if ($entry.LinkType -ne 'SymbolicLink') {
+    if ($entry.LinkType -notin 'SymbolicLink', 'Junction') {
         return $null
     }
     $destination = [string]($entry.Target | Select-Object -First 1)
@@ -348,7 +348,12 @@ foreach ($skill in $skills) {
         if ($state -eq 'stale') {
             Remove-Link (Get-Entry $skill)
         }
-        New-Item -ItemType SymbolicLink -Path $linkPath -Target (Join-Path $repo $skill) | Out-Null
+        # Symlinks need admin or Developer Mode; a junction does not, and works for a directory.
+        try {
+            New-Item -ItemType SymbolicLink -Path $linkPath -Target (Join-Path $repo $skill) -ErrorAction Stop | Out-Null
+        } catch {
+            New-Item -ItemType Junction -Path $linkPath -Target (Join-Path $repo $skill) | Out-Null
+        }
         if ($state -eq 'stale') {
             Write-Output "relinked $skill"
         } else {

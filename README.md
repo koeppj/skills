@@ -11,7 +11,7 @@ Install them into Claude Code with:
 ```
 
 With no arguments it shows a menu to choose which skills to install; on a first run all are checked.
-Each chosen skill is symlinked into `~/.claude/skills`, and only symlinks that point into this repo are ever removed.
+Each chosen skill is symlinked into `~/.claude/skills` (on Windows, `install.ps1` falls back to a directory junction when symlinks need admin rights or Developer Mode), and only links that point into this repo are ever removed.
 
 | `install.sh` | `install.ps1` | Effect |
 |---|---|---|
