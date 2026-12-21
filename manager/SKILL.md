@@ -2,6 +2,7 @@
 name: manager
 description: Run a queue of work as its manager - Herdr agents plan, build, review and fix each item, you verify, merge and report. Reads the repo's MANAGER.md for its own rules. Use only when the user explicitly invokes /manager or says "you're the manager".
 disable-model-invocation: true
+requires: herdr
 ---
 
 # Manager
